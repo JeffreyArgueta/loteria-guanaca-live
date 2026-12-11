@@ -9,7 +9,7 @@ Regla de oro: **un commit por tarea** (`git commit` + `git push`). Repos con 2�
 - [ ] Sesión abierta en supabase.com, github.com y vercel.com (Vercel conectado a GitHub).
 - [ ] Node 20+ y `git` funcionando: `node -v && git --version`.
 - [ ] Check-in hecho (sin check-in no podés hacer submit).
-- [ ] Tener a mano `SPEC.md` y `DESIGN.md`.
+- [ ] Tener a mano `SPEC.md` y `ARCHITECTURE.md`.
 
 ---
 
@@ -35,12 +35,12 @@ Regla de oro: **un commit por tarea** (`git commit` + `git push`). Repos con 2�
 ---
 
 ## Fase 1 · Base de datos (min 10–25 · 5:55–6:10)
-- [ ] Crear `supabase/migrations/001_init.sql` con todo lo de `DESIGN.md §3–5` (tablas, RLS, helper, 5 RPC, grants, publication). Commit.
+- [ ] Crear `supabase/migrations/001_init.sql` con todo lo de `ARCHITECTURE.md §3–5` (tablas, RLS, helper, 5 RPC, grants, publication). Commit.
 - [ ] Pegarlo en **SQL Editor → Run**. Si falla, corregir el archivo (no solo el editor) y volver a correr.
 - [ ] **Database → Publications → supabase_realtime:** verificar que `rooms`, `players`, `called_cards` estén activadas.
 - [ ] **Table Editor:** confirmar que las 5 tablas existen y tienen el candado de RLS.
 
-> Prompt sugerido para tu agente: *"Leé DESIGN.md secciones 3 a 6 y escribí supabase/migrations/001_init.sql con las tablas, RLS solo SELECT, is_room_member, create_room, join_room, start_round, draw_card y claim_loteria como security definer con search_path vacío, grants a authenticated y la publication de realtime. Nada más."*
+> Prompt sugerido para tu agente: *"Leé ARCHITECTURE.md secciones 3 a 6 y escribí supabase/migrations/001_init.sql con las tablas, RLS solo SELECT, is_room_member, create_room, join_room, start_round, draw_card y claim_loteria como security definer con search_path vacío, grants a authenticated y la publication de realtime. Nada más."*
 
 ✅ *Listo cuando:* el SQL corre sin errores.
 
