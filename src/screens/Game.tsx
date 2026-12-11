@@ -11,6 +11,7 @@ type Props = {
   me?: Player
   myBoard?: Board
   isHost: boolean
+  paused: boolean
   reload: () => void
 }
 
@@ -21,7 +22,7 @@ const CLAIM_MESSAGES: Record<string, string> = {
   no_board: 'Entraste con la ronda empezada. Esperá la siguiente.',
 }
 
-export default function Game({ room, called, me, myBoard, isHost, reload }: Props) {
+export default function Game({ room, called, me, myBoard, isHost, paused, reload }: Props) {
   const marksKey = `marks:${room.id}:${room.round}`
   const [marks, setMarks] = useState<number[]>(() => JSON.parse(localStorage.getItem(marksKey) ?? '[]'))
   const [msg, setMsg] = useState('')
@@ -54,6 +55,7 @@ export default function Game({ room, called, me, myBoard, isHost, reload }: Prop
 
   return (
     <main className="screen">
+      {paused && <p className="error">⏸️ Pausada: esperando que vuelva el anfitrión…</p>}
       <div className="current">
         {current ? (
           <>

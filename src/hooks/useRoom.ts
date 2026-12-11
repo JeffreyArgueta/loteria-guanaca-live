@@ -6,6 +6,7 @@ type State = { room: Room; players: Player[]; called: number[]; boards: Board[] 
 
 export function useRoom(roomId: string, userId: string) {
   const [state, setState] = useState<State | null>(null)
+  const [online, setOnline] = useState<string[] | null>(null)
   const seq = useRef(0)
 
   const load = useCallback(async () => {
@@ -29,11 +30,16 @@ export function useRoom(roomId: string, userId: string) {
   useEffect(() => {
     const onChange = () => load()
     const channel = supabase
-      .channel(`room:${roomId}`)
+      .channel(`room:${roomId}`, { config: { presence: { key: userId } } })
+      .on('presence', { event: 'sync' }, () => setOnline(Object.keys(channel.presenceState())))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'players', filter: `room_id=eq.${roomId}` }, onChange)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'called_cards', filter: `room_id=eq.${roomId}` }, onChange)
-      .subscribe((status) => status === 'SUBSCRIBED' && load())
+      .subscribe((status) => {
+        if (status !== 'SUBSCRIBED') return
+        channel.track({ user_id: userId })
+        load()
+      })
 
     const onVisible = () => document.visibilityState === 'visible' && load()
     window.addEventListener('online', onChange)
@@ -47,10 +53,17 @@ export function useRoom(roomId: string, userId: string) {
       document.removeEventListener('visibilitychange', onVisible)
       supabase.removeChannel(channel)
     }
-  }, [roomId, load])
+  }, [roomId, userId, load])
 
   const me = state?.players.find((p) => p.user_id === userId)
   const myBoard = state?.boards.find((b) => b.player_id === me?.id)
 
-  return { ...state, me, myBoard, isHost: state?.room.host_id === userId, reload: load }
+  return {
+    ...state,
+    me,
+    myBoard,
+    isHost: state?.room.host_id === userId,
+    hostOffline: !!state && online !== null && !online.includes(state.room.host_id),
+    reload: load,
+  }
 }
