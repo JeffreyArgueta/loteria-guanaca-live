@@ -39,7 +39,7 @@ export default function App() {
   }
 
   if (error) return <main className="screen"><p className="error">No pudimos iniciar sesión: {error}</p></main>
-  if (!userId || resolving) return <main className="screen"><p className="tagline">Cargando…</p></main>
+  if (!userId || resolving) return <main className="screen"><p className="waiting">Cargando…</p></main>
   if (roomId) return <RoomView roomId={roomId} userId={userId} onLeave={leave} />
   return <Home initialCode={code} notice={notice} onEntered={entered} />
 }

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { errorMessage } from '../lib/errors'
+import Brand from '../components/Brand'
+import { GuillocheBand } from '../components/Guilloche'
 import type { Player, Room } from '../lib/types'
 
 type Props = { room: Room; players: Player[]; isHost: boolean; onLeave: () => void }
@@ -23,44 +25,67 @@ export default function Lobby({ room, players, isHost, onLeave }: Props) {
   }
 
   return (
-    <main className="screen">
-      <p className="tagline">Código de la sala</p>
-      <div className="room-code">{room.code}</div>
-      <button className="btn" onClick={copy}>
-        {copied ? '¡Copiado!' : 'Copiar enlace'}
-      </button>
+    <div className="page">
+      <Brand right={`Sala ${room.code}`} />
+      <main className="lobby">
+        <div className="ticket-wrap">
+          <div className="ticket room-ticket" style={{ ['--cut' as string]: '62%' }}>
+            <GuillocheBand className="guil" />
+            <div className="room-main">
+              <p className="micro">Billete de sala · pasá este código</p>
+              <div className="room-code" aria-label={`Código de sala ${room.code.split('').join(' ')}`}>
+                {room.code.split('').map((c, i) => (
+                  <span key={i}>{c}</span>
+                ))}
+              </div>
+            </div>
+            <div className="room-stub">
+              <button className="btn line ink" onClick={copy}>
+                {copied ? '¡Enlace copiado!' : 'Copiar enlace'}
+              </button>
+              <p className="micro">Mandalo por WhatsApp y entran directo.</p>
+            </div>
+            <GuillocheBand className="guil" />
+          </div>
+        </div>
 
-      <p className="tagline">Pasales el código o el enlace a tus amigos para que entren desde su celular.</p>
+        <section className="roster">
+          <h2 className="h-section">
+            Jugadores <span className="count">{players.length}/10</span>
+          </h2>
+          <ul className="players">
+            {players.map((p, i) => (
+              <li key={p.id}>
+                <span className="serial">{String(i + 1).padStart(2, '0')}</span>
+                <span className="who">{p.nickname}</span>
+                {p.user_id === room.host_id && <span className="badge">anfitrión</span>}
+                {p.is_bot && <span className="badge alt">bot</span>}
+              </li>
+            ))}
+          </ul>
 
-      <h2 className="section">Jugadores ({players.length}/10)</h2>
-      <ul className="players">
-        {players.map((p) => (
-          <li key={p.id}>
-            {p.nickname}
-            {p.user_id === room.host_id && <span className="badge">anfitrión</span>}
-            {p.is_bot && <span className="badge">bot</span>}
-          </li>
-        ))}
-      </ul>
-
-      {isHost ? (
-        <>
-          <button className="btn primary" onClick={() => start(false)}>
-            Iniciar ronda
-          </button>
-          {players.length === 1 && (
-            <button className="btn" onClick={() => start(true)}>
-              Jugar solo con el Cipitío
-            </button>
+          {isHost ? (
+            <div className="actions">
+              <button className="tear" onClick={() => start(false)}>
+                Iniciar ronda
+              </button>
+              {players.length === 1 && (
+                <button className="btn line" onClick={() => start(true)}>
+                  Jugar solo contra el Cipitío
+                </button>
+              )}
+            </div>
+          ) : (
+            <p className="waiting">
+              <span className="pulse" aria-hidden="true" /> Esperando a que el anfitrión inicie la ronda
+            </p>
           )}
-        </>
-      ) : (
-        <p className="tagline">Esperando a que el anfitrión inicie la ronda…</p>
-      )}
-      {error && <p className="error">{error}</p>}
-      <button className="link" onClick={onLeave}>
-        Salir
-      </button>
-    </main>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="link" onClick={onLeave}>
+            Salir de la sala
+          </button>
+        </section>
+      </main>
+    </div>
   )
 }

@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { errorMessage } from '../lib/errors'
 import BoardGrid from '../components/BoardGrid'
+import Brand from '../components/Brand'
+import Confetti from '../components/Confetti'
+import { GuillocheBand, Rosette } from '../components/Guilloche'
 import type { Board, Player, Room } from '../lib/types'
 
 type Props = { room: Room; players: Player[]; boards: Board[]; me?: Player; isHost: boolean; onLeave: () => void }
@@ -18,27 +21,46 @@ export default function Result({ room, players, boards, me, isHost, onLeave }: P
   }
 
   return (
-    <main className="screen">
-      {winner ? (
-        <>
-          <h1 className="title">{winner.id === me?.id ? '🎉 ¡Ganaste!' : `🏆 ¡Ganó ${winner.nickname}!`}</h1>
-          <p className="tagline">¡Lotería!</p>
-          {winnerBoard && <BoardGrid cards={winnerBoard.cards} highlight={room.winning_line} />}
-        </>
-      ) : (
-        <>
-          <h1 className="title">Se acabó el mazo</h1>
-          <p className="tagline">Nadie cantó a tiempo. La ronda termina sin ganador.</p>
-        </>
-      )}
+    <div className="page result-page">
+      <Brand right={`Sala ${room.code} · Ronda ${room.round}`} />
+      {winner && <Confetti />}
+      <main className="result">
+        <Rosette className="result-rosette" />
+        <div className="ticket-wrap">
+          <div className="ticket winner" style={{ ['--cut' as string]: '100%' }}>
+            <GuillocheBand className="guil" />
+            <div className="winner-body">
+              {winner ? (
+                <>
+                  <p className="micro">{winner.id === me?.id ? 'Billete premiado · es tuyo' : 'Billete premiado'}</p>
+                  <h1 className="shout">¡Lotería!</h1>
+                  <p className="winner-name">
+                    {winner.id === me?.id ? 'Ganaste vos' : <>Ganó <b>{winner.nickname}</b></>}
+                  </p>
+                  {winnerBoard && <BoardGrid cards={winnerBoard.cards} highlight={room.winning_line} />}
+                </>
+              ) : (
+                <>
+                  <p className="micro">Se acabó el mazo</p>
+                  <h1 className="shout quiet">Sin ganador</h1>
+                  <p className="winner-name">Nadie cantó a tiempo.</p>
+                </>
+              )}
+            </div>
+            <GuillocheBand className="guil" />
+          </div>
+        </div>
 
-      {isHost ? (
-        <button className="btn primary" onClick={again}>Otra ronda</button>
-      ) : (
-        <p className="tagline">Esperando a que el anfitrión inicie otra ronda…</p>
-      )}
-      {error && <p className="error">{error}</p>}
-      <button className="link" onClick={onLeave}>Salir</button>
-    </main>
+        <div className="actions">
+          {isHost ? (
+            <button className="tear" onClick={again}>Otra ronda</button>
+          ) : (
+            <p className="waiting"><span className="pulse" aria-hidden="true" /> Esperando que el anfitrión inicie otra ronda</p>
+          )}
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="link" onClick={onLeave}>Salir de la sala</button>
+        </div>
+      </main>
+    </div>
   )
 }

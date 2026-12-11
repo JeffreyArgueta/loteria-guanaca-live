@@ -3,6 +3,11 @@ import { supabase } from '../lib/supabase'
 import { errorMessage } from '../lib/errors'
 import { cardById } from '../data/cards'
 import BoardGrid from '../components/BoardGrid'
+import Brand from '../components/Brand'
+import CardArt from '../components/CardArt'
+import DeckTracker from '../components/DeckTracker'
+import FlapText from '../components/FlapText'
+import { GuillocheBand } from '../components/Guilloche'
 import type { Board, Player, Room } from '../lib/types'
 
 type Props = {
@@ -21,6 +26,8 @@ const CLAIM_MESSAGES: Record<string, string> = {
   too_late: 'Llegaste tarde, la ronda ya terminó.',
   no_board: 'Entraste con la ronda empezada. Esperá la siguiente.',
 }
+
+const pad = (n: number) => String(n).padStart(2, '0')
 
 export default function Game({ room, called, me, myBoard, isHost, paused, reload }: Props) {
   const marksKey = `marks:${room.id}:${room.round}`
@@ -54,46 +61,79 @@ export default function Game({ room, called, me, myBoard, isHost, paused, reload
   const current = lastId ? cardById(lastId) : null
 
   return (
-    <main className="screen">
-      {paused && <p className="error">⏸️ Pausada: esperando que vuelva el anfitrión…</p>}
-      <div className="current">
-        {current ? (
-          <>
-            <div className="current-emoji">{current.emoji}</div>
-            <div className="current-name">{current.name}</div>
-            <div className="current-chant">“{current.chant}”</div>
-          </>
-        ) : (
-          <div className="current-name">Preparando la primera carta…</div>
-        )}
-        <div className="bar" key={called.length} />
-      </div>
-      <p className="tagline">Carta {called.length} de 24 · Si salió una carta que tenés, tocala en tu cartón</p>
-
-      {myBoard ? (
-        <>
-          <h2 className="section">Tu cartón</h2>
-          <BoardGrid cards={myBoard.cards} marks={marks} onToggle={toggle} />
-          <p className="hint">Ganás con <b>3 marcadas en línea</b>: una fila, una columna o una diagonal. Solo cuentan cartas que ya salieron.</p>
-          <button className="btn primary big" disabled={wait > 0} onClick={claim}>
-            {wait > 0 ? `Esperá ${wait} carta${wait > 1 ? 's' : ''}` : '¡LOTERÍA!'}
-          </button>
-        </>
-      ) : (
-        <p className="tagline">Entraste con la ronda empezada. Esperá la siguiente.</p>
+    <div className="page">
+      <Brand right={`Sala ${room.code} · Ronda ${room.round}`} />
+      {paused && (
+        <p className="notice" role="status">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor" /></svg>
+          Pausada: esperando que vuelva el anfitrión
+        </p>
       )}
-      {msg && <p className="error">{msg}</p>}
-
-      {called.length > 1 && (
-        <>
-          <h2 className="section">Ya salieron</h2>
-          <div className="history">
-            {called.slice(0, -1).reverse().map((id) => (
-              <span key={id} className="chip">{cardById(id).emoji} {cardById(id).name}</span>
-            ))}
+      <main className="game">
+        <section className="called">
+          <div className="ticket-wrap">
+            <div className="ticket stub" style={{ ['--stock' as string]: 'var(--maiz)', ['--cut' as string]: '100%' }}>
+              <GuillocheBand className="guil" />
+              <div className="stub-body">
+                <div className="stub-art" key={lastId ?? 0}>
+                  {current ? <CardArt id={current.id} /> : <span className="wait-dots" aria-hidden="true">···</span>}
+                </div>
+                <div className="stub-info">
+                  <p className="micro">
+                    {current ? `Carta ${pad(called.length)} de 24` : 'Preparando la primera carta'}
+                  </p>
+                  {current ? (
+                    <h2 className="called-name" key={current.id} aria-live="polite">
+                      <FlapText text={current.name} />
+                    </h2>
+                  ) : (
+                    <h2 className="called-name quiet">Ya casi…</h2>
+                  )}
+                  {current && <p className="chant">“{current.chant}”</p>}
+                </div>
+              </div>
+              <div className="timer" key={called.length} aria-hidden="true">
+                <i />
+              </div>
+              <GuillocheBand className="guil" />
+            </div>
           </div>
-        </>
-      )}
-    </main>
+        </section>
+
+        <section className="deck-area">
+          <DeckTracker called={called} />
+        </section>
+
+        <section className="mine">
+          {myBoard ? (
+            <>
+              <div className="ticket-wrap">
+                <div className="ticket carton" style={{ ['--cut' as string]: '100%' }}>
+                  <GuillocheBand className="guil" />
+                  <div className="ticket-head">
+                    <span>Tu cartón · {me?.nickname}</span>
+                    <span className="serial">Nº {room.code}-{pad(room.round)}</span>
+                  </div>
+                  <BoardGrid cards={myBoard.cards} marks={marks} onToggle={toggle} />
+                  <p className="microprint" aria-hidden="true">
+                    {'LOTERÍA GUANACA · LOTERÍA GUANACA · LOTERÍA GUANACA · LOTERÍA GUANACA · LOTERÍA GUANACA · '}
+                  </p>
+                  <GuillocheBand className="guil" />
+                </div>
+              </div>
+              <p className="hint">
+                Tocá las cartas que vayan saliendo. Ganás con <b>3 en línea</b>: fila, columna o diagonal.
+              </p>
+              <button className="tear" disabled={wait > 0} onClick={claim}>
+                {wait > 0 ? `Esperá ${wait} carta${wait > 1 ? 's' : ''}` : '¡Lotería!'}
+              </button>
+            </>
+          ) : (
+            <p className="waiting">Entraste con la ronda empezada. Mirá cómo va y jugás en la siguiente.</p>
+          )}
+          {msg && <p className="error" role="alert">{msg}</p>}
+        </section>
+      </main>
+    </div>
   )
 }
