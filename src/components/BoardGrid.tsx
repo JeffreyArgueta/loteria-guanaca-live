@@ -1,4 +1,5 @@
 import { cardById } from '../data/cards'
+import CardArt from './CardArt'
 
 type Props = {
   cards: number[]
@@ -11,12 +12,11 @@ export default function BoardGrid({ cards, marks = [], highlight, onToggle }: Pr
   return (
     <div className="board">
       {cards.map((id, i) => {
-        const card = cardById(id)
-        const cls = ['tile', marks.includes(id) && 'marked', highlight?.includes(i) && 'win'].filter(Boolean).join(' ')
+        const cls = ['cell', marks.includes(id) && 'marked', highlight?.includes(i) && 'win'].filter(Boolean).join(' ')
         return (
-          <button key={id} className={cls} disabled={!onToggle} onClick={() => onToggle?.(id)}>
-            <span className="tile-emoji">{card.emoji}</span>
-            <span className="tile-name">{card.name}</span>
+          <button key={id} className={cls} disabled={!onToggle} aria-pressed={marks.includes(id)} onClick={() => onToggle?.(id)}>
+            <CardArt id={id} className="cell-art" />
+            <span className="cell-name">{cardById(id).name}</span>
           </button>
         )
       })}
